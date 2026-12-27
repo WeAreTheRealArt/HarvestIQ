@@ -2,9 +2,9 @@
 
 **Client:** Panchganga Gul Adat  
 **Project:** Data Foundation and Market Analytics  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 27 December 2026  
-**Approval Status:** Pending Client Approval
+**Status:** Revised – Pending Client Approval
 
 ---
 
@@ -14,14 +14,7 @@ HarvestIQ aims to organise and validate Panchganga Gul Adat's transaction data a
 
 The project will use monthly transaction CSV files, the Business Requirements Document (BRD), client report formats, and publicly available agricultural market data.
 
-The main objectives are to:
-
-- Build a reliable and traceable transaction dataset.
-- Identify missing, duplicate, inconsistent, and unusual records.
-- Standardise data using documented and approved rules.
-- Compare auction prices with relevant public market prices.
-- Analyse transaction values, agency margins, payment timelines, and product performance.
-- Present useful insights through a dashboard and final report.
+The main objectives are to maintain reliable transaction records, identify data-quality issues, match farmer pattis with trader sales, compare auction prices with public market prices, and analyse agency margins, payment timelines, and product performance.
 
 The client's key business questions are whether auctions are fair and whether farmers are paid before traders pay the agency.
 
@@ -29,46 +22,44 @@ The client's key business questions are whether auctions are fair and whether fa
 
 ## Data Sources
 
-The following sources will be used:
-
 | Source | Purpose |
 |---|---|
 | 12 monthly transaction CSV files | Primary transaction records, December 2025–November 2026 |
-| Business Requirements Document (BRD) | Business rules, calculations, and expected outcomes |
-| Client report formats | Reference for understanding daily auction and transaction records |
-| CEDA Agri Market Data | Proposed source for historical agricultural market-price information |
+| Business Requirements Document (BRD) | Business rules and calculation requirements |
+| Client report formats | Reference for understanding auction and transaction records |
+| CEDA Agri Market Data | Historical agricultural market-price information |
 | Official Agmarknet portal | Public market-price reference and cross-checking |
 
-Public market data is expected to provide daily minimum, maximum, and modal prices, along with arrivals where available. Prices will be compared only after confirming the appropriate commodity, market, date, and unit.
+Public market data is expected to provide daily minimum, maximum, and modal prices, along with arrivals where available.
 
-Missing public market observations will be documented rather than estimated or invented.
+Market comparisons will use the appropriate commodity, market, date, grade, and unit. Missing public market observations will be documented rather than estimated.
 
 ---
 
-## Data flow
+## Data Flow
 
 - **Input files:** 12 monthly transaction CSV files, BRD, client report formats, and public market data.
-- **Cleaning steps:** Load and profile data, validate dates, quantities, units, rates and amounts, investigate duplicates and missing values, and apply only approved corrections.
-- **Output tables:** Raw Transactions, Clean Transactions, Market Prices, and Analytical Summary.
+- **Cleaning steps:** Load and profile data, validate dates, quantities, units, rates and amounts, investigate duplicates and missing values, match farmer pattis with trader sales using the client's rule, and apply approved corrections.
+- **Output tables:** Raw Transactions, Clean Transactions, Patti-Sale Matching, Market Prices, and Analytical Summary.
 
 ---
 
 ## Data Processing Approach
 
-The proposed processing workflow is:
+The processing workflow will follow these steps:
 
 1. Load monthly CSV files without modifying the original files.
 2. Examine columns, data types, missing values, category values, and numeric ranges.
-3. Validate dates, quantities, units, rates, amounts, duplicates, and missing values.
-4. Investigate unusual records using available source information.
-5. Apply only documented and approved formatting or category corrections.
-6. Record unresolved records with reasons instead of silently deleting or changing them.
-7. Prepare the clean transaction dataset.
+3. Validate dates, quantities, units, rates, amounts, and duplicate records.
+4. Match farmer patti records with trader sales using the client's matching rule.
+5. Apply approved standardisation and correction rules.
+6. Record unresolved records and matching exceptions.
+7. Prepare clean transaction and matching tables.
 8. Integrate relevant public market data.
 9. Calculate approved business measures.
 10. Present findings through a Streamlit dashboard and final report.
 
-December 2025 is being used as the first data slice. Processing of the remaining monthly files will continue after the client approves this design.
+December 2025 will remain the first data slice. Processing of the remaining monthly files will continue only after client approval.
 
 ---
 
@@ -76,43 +67,85 @@ December 2025 is being used as the first data slice. Processing of the remaining
 
 **Raw Transactions**
 
-The raw table will preserve the original transaction records as received from the client.
+Preserves the original transaction records received from the client.
 
-It will contain the original transaction fields, including transaction number, date, type, party details, variety, grade, quantity, unit, rate, amount, payment date, market, remarks, commission, and hamali.
+It contains transaction number, date, type, party details, variety, grade, quantity, unit, rate, amount, payment date, market, remarks, commission, and hamali.
 
-The source filename and original row number will also be retained for traceability. Original source files will not be overwritten.
+The source filename and original row number will be retained for traceability. Original files will not be overwritten.
 
 **Clean Transactions**
 
-This table will contain validated and standardised transaction records built from the raw data.
+Contains validated and standardised transaction records built from Raw Transactions.
 
-It will include standardised dates and category labels, validated numeric fields, consistent units where conversion rules are approved, source references, validation status, and relevant issue flags.
+It includes standardised dates and categories, validated numeric fields, approved unit conversions, source references, and validation status.
+
+**Patti-Sale Matching**
+
+Stores the relationship between farmer patti records and trader sale records.
+
+It will contain the farmer patti reference, trader sale reference, matching date, pack, grade, quantity, matching method, and matching status.
+
+Each match will be traceable to the original transaction records. Unmatched records and exceptions will also be retained for review.
 
 **Market Prices**
 
-This table will contain public market-price information collected from suitable sources such as CEDA Agri Market Data and the official Agmarknet portal.
+Stores public market-price information from suitable sources such as CEDA Agri Market Data and the official Agmarknet portal.
 
-It will include date, market, commodity, minimum price, maximum price, modal price, arrivals where available, source, and unit information.
-
-Market prices will be converted to a common unit only through documented conversion rules.
+It includes date, market, commodity, minimum price, maximum price, modal price, arrivals where available, source, and unit.
 
 **Analytical Summary**
 
-This table will contain aggregated results prepared from Clean Transactions and Market Prices.
+Contains aggregated results prepared from Clean Transactions, Patti-Sale Matching, and Market Prices.
 
-It may include transaction totals, volumes, variety and grade-wise performance, auction-price comparisons, market-price differences, agency margins, payment delays, and profitability comparisons.
-
-Only measures supported by validated data and approved business definitions will be included.
+It may include transaction totals, variety and grade-wise performance, auction-price comparisons, market-price differences, agency margins, payment delays, and profitability comparisons.
 
 **Supporting Logs**
 
-The processing workflow will also maintain:
+- Validation Log – checks performed and their results.
+- Correction Log – original values, approved corrected values, and reasons.
+- Exception Log – unresolved records and reasons for review.
+- Decision Log – client-confirmed rules, working assumptions, and pending clarifications.
 
-- Validation Log – records checks performed and their results.
-- Correction Log – records original values, approved corrected values, and reasons.
-- Exception Log – records unresolved or set-aside records and the reasons for review.
+---
 
-These logs will help maintain traceability throughout the project.
+## Farmer Patti to Trader Sale Matching
+
+Farmer patti records must be linked to the corresponding trader sale records to support transaction reconciliation and business analysis.
+
+The following matching process will be used according to the client's instructions.
+
+**Step 1 – Identify records**
+
+Identify farmer patti records and trader sale records from the transaction data using the transaction type and available source information.
+
+**Step 2 – Compare matching fields**
+
+For each trader sale, compare unmatched farmer patti records using:
+
+- Transaction date.
+- Pack or variety.
+- Grade.
+- Quantity.
+
+**Step 3 – Apply the exact matching rule**
+
+First, match records having the same date, pack, grade, and quantity.
+
+**Step 4 – Apply the fallback rule**
+
+If an exact match is not available, use the oldest unmatched farmer patti item as the next matching candidate, following the client's instruction.
+
+The fallback match will be recorded separately from an exact match so that it can be identified during review.
+
+**Step 5 – Record the result**
+
+Store the linked farmer patti and trader sale references, matching method, and matching status in the Patti-Sale Matching table.
+
+**Step 6 – Handle unmatched records**
+
+Records that cannot be matched will remain unmatched and be recorded in the exception log. They will not be silently removed or assigned an invented match.
+
+This process will be tested on the December 2025 first data slice before being applied to the remaining monthly files.
 
 ---
 
@@ -122,7 +155,7 @@ Every row from every source CSV must be accounted for.
 
 Each record will be tracked using its source filename and original row number, along with its transaction number where available.
 
-Records will be assigned one of the following statuses:
+Records will have one of the following statuses:
 
 | Status | Meaning |
 |---|---|
@@ -133,13 +166,40 @@ Records will be assigned one of the following statuses:
 The following rules will be followed:
 
 - Original source files will never be overwritten.
-- Missing values will not be filled using assumptions.
+- Missing values will not be filled using unsupported assumptions.
 - Duplicate-looking records will not be deleted without verification.
-- Unresolved business rules will not be applied independently.
+- Matching decisions will be recorded and traceable.
+- Unmatched records will remain available for investigation.
 - Every correction and set-aside decision will have a recorded reason.
 - Source row counts will be reconciled with processing results.
 
-For the December 2025 first data slice, all 580 source rows have been loaded and investigated. No source rows have been silently removed.
+For December 2025, all 580 source rows have been loaded and investigated. No source rows have been silently removed.
+
+---
+
+## Commission Handling
+
+As confirmed by the client, when the commission field is blank, a commission rate of **3%** will be assumed.
+
+Existing recorded commission values will be retained and reviewed according to the available source data.
+
+The assumed 3% rate will be documented in the correction or processing log so that it is distinguishable from commission values originally recorded in the CSV.
+
+The calculation basis for commission will be documented separately if further clarification is required.
+
+---
+
+## Market Price Comparison and Powder Treatment
+
+Market price comparisons will be performed using relevant public market data and validated transaction records.
+
+For the main comparison, prices will be analysed across suitable varieties and grades using the appropriate market benchmark.
+
+**Powder will be excluded from the main market comparison.**
+
+Powder transactions will be retained in the dataset and analysed separately. They will not be mixed with other varieties when calculating market-price differences or comparing auction performance.
+
+The appropriate public market benchmark for Powder will remain a separate matter for client confirmation.
 
 ---
 
@@ -154,10 +214,12 @@ The first data slice has been examined using Python and Pandas. The following ch
 | Date validation | Date formats, invalid dates, and dates outside the expected month |
 | Payment-date validation | Missing payment dates and payment dates before transaction dates |
 | Quantity validation | Zero, negative, unusual, or inconsistent quantities |
-| Unit validation | Qtl, Kg, and Box values and their conversion requirements |
-| Rate validation | Numeric values and the applicable rate-unit rules |
+| Unit validation | Qtl, Kg, and Box values and conversion requirements |
+| Rate validation | Numeric values and applicable rate-unit rules |
 | Amount reconciliation | Recorded amount compared with a provisional calculated amount |
 | Category consistency | Variations in transaction types, varieties, grades, and other categories |
+| Patti-sale matching | Exact matching, oldest-unmatched fallback, and unmatched records |
+| Commission validation | Recorded commission values and the 3% rule for blanks |
 | Remarks investigation | Moisture, auction, colour low, and own sale remarks |
 | Numeric range checks | Unusual quantity, rate, and amount values |
 
@@ -173,7 +235,7 @@ Statistical outliers and calculation mismatches will be treated as investigation
 
 The following findings were identified during initial profiling and investigation.
 
-**Missing values**
+**Missing Values**
 
 | Field | Missing records |
 |---|---:|
@@ -184,9 +246,11 @@ The following findings were identified during initial profiling and investigatio
 | Hamali | 204 |
 | Remarks | 243 |
 
-A total of **392 records** contain at least one missing value among the important fields examined. This is a count of affected records, not missing cells.
+A total of 392 records contain at least one missing value among the important fields examined. This is a count of affected records, not missing cells.
 
-**Duplicate investigation**
+Blank commission values will now be handled using the client's confirmed 3% rule.
+
+**Duplicate Investigation**
 
 - 12 exact duplicate candidate rows were identified.
 - These involve 6 unique transaction numbers.
@@ -194,7 +258,7 @@ A total of **392 records** contain at least one missing value among the importan
 
 These records require verification against the original registers before any removal.
 
-**Date investigation**
+**Date Investigation**
 
 - Invalid transaction dates: 0.
 - Transaction dates outside December 2025: 0.
@@ -203,7 +267,7 @@ These records require verification against the original registers before any rem
 
 The six earlier payment dates require investigation. They may represent advance payments or date-entry issues and cannot be classified as errors without clarification.
 
-**Quantity, unit, and amount investigation**
+**Quantity, Unit, and Amount Investigation**
 
 - Box records: 181.
 - Kg and Qtl records examined for provisional amount reconciliation: 399.
@@ -213,7 +277,7 @@ The six earlier payment dates require investigation. They may represent advance 
 
 The amount comparison is provisional because unit conversions, rate interpretation, and transaction-specific business rules must be confirmed. Box quantities have not been converted because the applicable weight mapping is not yet confirmed for every variety.
 
-**Category investigation**
+**Category Investigation**
 
 The following category variations were observed:
 
@@ -225,7 +289,7 @@ The following category variations were observed:
 
 These are potential standardisation opportunities. Their equivalence must be confirmed before mapping them into common categories.
 
-**Remarks investigation**
+**Remarks Investigation**
 
 | Remark | Records |
 |---|---:|
@@ -237,7 +301,7 @@ These are potential standardisation opportunities. Their equivalence must be con
 
 The meaning and effect of these remarks on quantity, grade, price, and business calculations require clarification.
 
-**Numeric range investigation**
+**Numeric Range Investigation**
 
 - Quantity outlier candidates: 67.
 - Amount outlier candidates: 59.
@@ -246,25 +310,23 @@ The meaning and effect of these remarks on quantity, grade, price, and business 
 
 These results are based on statistical IQR limits. They are flags for further review, not confirmed errors.
 
-**First-slice conclusion:** December 2025 has been loaded, profiled, and investigated. The findings provide an initial understanding of the data-quality issues and business rules that need confirmation before full processing.
+**First-slice conclusion:** December 2025 has been loaded, profiled, and investigated. The client's matching and commission rules have now been incorporated into the proposed design. Their application will be tested on this first data slice before full processing.
 
 ---
 
 ## Planned Business Measures
 
-The following measures are proposed for the analytical stage:
-
 **Auction Price Analysis**
 
-Compare transaction prices across varieties, grades, and dates to understand price differences and auction outcomes.
+Compare transaction prices across suitable varieties, grades, and dates to understand price differences and auction outcomes.
 
 **Market Price Comparison**
 
-Compare relevant client transaction prices with public market modal prices and, where appropriate, minimum and maximum prices.
+Compare relevant client transaction prices with public market modal prices and, where appropriate, minimum and maximum prices. Powder will be shown separately.
 
 **Agency Margin Analysis**
 
-Examine the difference between relevant purchase and sale values, considering approved commission, hamali, and other applicable charges.
+Examine the difference between relevant purchase and sale values, considering the approved commission, hamali, and other applicable charges.
 
 **Payment Timeline Analysis**
 
@@ -278,31 +340,28 @@ Identify varieties, grades, and packs associated with higher transaction values 
 
 Compare business performance across products, grades, and relevant periods using approved cost and revenue definitions.
 
-All measures depend on validated records and confirmed business rules. No measure will be calculated using unsupported assumptions.
+All measures will depend on validated records and confirmed business definitions.
 
 ---
 
-## Business Rules Requiring Client Confirmation
+## Decision Log
 
-The following matters remain open and must be confirmed before final analytical calculations.
+| Area | Decision or assumption | Status |
+|---|---|---|
+| Patti-sale matching | Match using same date, pack, grade, and quantity. If no exact match exists, use the oldest unmatched item. | Confirmed by client |
+| Blank commission | Assume 3% when commission is blank. | Confirmed by client |
+| Powder comparison | Exclude Powder from the main market comparison and report it separately. | Confirmed by client |
+| Original data | Preserve original CSV files without modification. | Project handling rule |
+| Duplicate records | Treat exact duplicates as candidates and verify before removal. | Project handling rule |
+| Box conversion | Do not assume a common weight for every Box record until mapping is confirmed. | Pending clarification |
+| Commission calculation basis | Confirm the base amount to which the 3% rate applies, if not already defined by the BRD. | Pending clarification |
+| Payment dates | Confirm the meaning of PAY_DATE for different transaction types and how partial payments are represented. | Pending clarification |
+| Grade benchmarks | Confirm the appropriate public market benchmark for each grade. | Pending clarification |
+| Powder benchmark | Determine the suitable market and commodity benchmark for separate Powder analysis. | Pending clarification |
+| Remarks | Confirm the business impact of moisture, colour low, auction, and own sale. | Pending clarification |
+| Category mapping | Confirm whether spelling and formatting variations represent the same business categories. | Pending clarification |
 
-| Area | Clarification required |
-|---|---|
-| Transaction types | Relationship and treatment of Aavak, Purchase, Patti, Vikri, Sale, and SALE |
-| Patti-sale matching | How farmer patti records are matched with trader sales, including combined lots |
-| Box conversion | Applicable weight conversion by variety and pack |
-| Rate and amount | Correct calculation and unit interpretation for each transaction type |
-| Commission | Treatment of blank commission values and confirmation of the applicable calculation basis |
-| Hamali | Whether charges are per transaction, box, or quantity |
-| Payment dates | Meaning of PAY_DATE for different transaction types and treatment of partial payments |
-| Grade benchmarks | Confirmation of the appropriate market-price benchmark for each grade |
-| Powder benchmark | Appropriate commodity and market for comparison |
-| Remarks | Business impact of moisture, colour low, auction, and own sale |
-| Market mapping | Appropriate public market and commodity for comparison |
-
-The BRD provides initial rules, including a 3% commission reference, rate interpretation based on the recorded rate, grade benchmarks, and an 11% annualised early-payment cost reference.
-
-These will be treated as provisional wherever the source data or other BRD sections leave room for ambiguity. Conflicting or incomplete rules will be referred to the client through the designated SPOC before implementation.
+No pending business rule will be treated as confirmed without client clarification.
 
 ---
 
@@ -326,6 +385,8 @@ These will be treated as provisional wherever the source data or other BRD secti
 | Risk | Mitigation |
 |---|---|
 | Missing or incomplete records | Track missing values and maintain exception logs. |
+| Incorrect patti-sale matching | Apply the client's matching priority and retain matching references and methods. |
+| Unmatched transactions | Keep unmatched records visible for review. |
 | Duplicate-looking transactions | Verify against source records before removal. |
 | Inconsistent categories | Apply only confirmed standardisation mappings. |
 | Unclear units and conversions | Obtain client confirmation before calculations. |
@@ -342,7 +403,7 @@ These will be treated as provisional wherever the source data or other BRD secti
 | Phase | Planned work | Status |
 |---|---|---|
 | Week 1 | Requirements, repository setup, environment, design document, and team allocation | Completed |
-| Week 2 | Load, validate, and reconcile monthly transaction files | First data slice investigated; full processing pending approval |
+| Week 2 | Load, validate, and reconcile monthly transaction files | December 2025 first slice investigated; revised matching rules to be tested |
 | Week 3 | Market data integration, clean tables, and analytical measures | Pending |
 | Week 4 | Dashboard, final report, testing, and demonstration | Pending |
 
@@ -352,19 +413,20 @@ These will be treated as provisional wherever the source data or other BRD secti
 
 The December 2025 file is the first data slice used to understand the source structure, test validation checks, and identify data-quality and business-rule issues.
 
+The revised design incorporates the client's instructions on farmer patti matching, commission, and Powder market comparison.
+
 The next steps are:
 
-- Review and approve this design document.
-- Confirm the outstanding business rules.
-- Incorporate approved decisions into the processing workflow.
-- Continue with the remaining monthly files.
-- Build the final analytical tables, dashboard, and report.
+- Review and approve this revised design document.
+- Test the matching and commission rules on the December 2025 first data slice.
+- Record any remaining exceptions and unresolved decisions.
+- Continue processing the remaining monthly files only after written client approval.
 
 **Development beyond the first data slice will remain on hold until the client provides approval.**
 
 ---
 
-**Submitted for client approval:** 27 December 2026  
+**Submitted for client review:** 27 December 2026  
 **Approval status:** Pending
 
 **Prepared by:** HarvestIQ Project Team  
