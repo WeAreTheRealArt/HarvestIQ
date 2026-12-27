@@ -4,30 +4,32 @@
 **Project:** Data Foundation and Market Analytics  
 **Version:** 1.0  
 **Date:** 27 December 2026  
-**Status:** Submitted for Client Review and Approval
+**Approval Status:** Pending Client Approval
 
 ---
 
-## 1. Project Overview
+## Project Overview
 
-HarvestIQ aims to organise and validate Panchganga Gul Adat's transaction data and develop a reliable foundation for market and business analysis.
+HarvestIQ aims to organise and validate Panchganga Gul Adat's transaction data and build a reliable foundation for market and business analysis.
 
-The project will use the client's monthly transaction CSV files, Business Requirements Document (BRD), report formats, and publicly available agricultural market data.
+The project will use monthly transaction CSV files, the Business Requirements Document (BRD), client report formats, and publicly available agricultural market data.
 
-The main objectives are:
+The main objectives are to:
 
 - Build a reliable and traceable transaction dataset.
 - Identify missing, duplicate, inconsistent, and unusual records.
 - Standardise data using documented and approved rules.
 - Compare auction prices with relevant public market prices.
 - Analyse transaction values, agency margins, payment timelines, and product performance.
-- Provide understandable insights through a dashboard and final report.
+- Present useful insights through a dashboard and final report.
 
 The client's key business questions are whether auctions are fair and whether farmers are paid before traders pay the agency.
 
-## 2. Data Sources
+---
 
-The project will use the following sources:
+## Data Sources
+
+The following sources will be used:
 
 | Source | Purpose |
 |---|---|
@@ -41,110 +43,86 @@ Public market data is expected to provide daily minimum, maximum, and modal pric
 
 Missing public market observations will be documented rather than estimated or invented.
 
-## 3. Data Processing Workflow
+---
+
+## Data flow
+
+- **Input files:** 12 monthly transaction CSV files, BRD, client report formats, and public market data.
+- **Cleaning steps:** Load and profile data, validate dates, quantities, units, rates and amounts, investigate duplicates and missing values, and apply only approved corrections.
+- **Output tables:** Raw Transactions, Clean Transactions, Market Prices, and Analytical Summary.
+
+---
+
+## Data Processing Approach
 
 The proposed processing workflow is:
 
-1. **Source loading:** Load monthly CSV files without modifying the original files.
-2. **Initial profiling:** Examine columns, data types, missing values, category values, and numeric ranges.
-3. **Validation:** Run checks for dates, quantities, units, rates, amounts, duplicates, and missing values.
-4. **Investigation:** Review unusual records and compare them with available source information.
-5. **Standardisation:** Apply only documented and approved formatting or category corrections.
-6. **Exception handling:** Record unresolved records with reasons; do not silently delete or alter them.
-7. **Clean data preparation:** Build the structured transaction dataset.
-8. **Market-data integration:** Prepare comparable public market-price records.
-9. **Analytics:** Calculate approved business measures.
-10. **Reporting:** Present findings through a Streamlit dashboard and final report.
+1. Load monthly CSV files without modifying the original files.
+2. Examine columns, data types, missing values, category values, and numeric ranges.
+3. Validate dates, quantities, units, rates, amounts, duplicates, and missing values.
+4. Investigate unusual records using available source information.
+5. Apply only documented and approved formatting or category corrections.
+6. Record unresolved records with reasons instead of silently deleting or changing them.
+7. Prepare the clean transaction dataset.
+8. Integrate relevant public market data.
+9. Calculate approved business measures.
+10. Present findings through a Streamlit dashboard and final report.
 
-The December 2025 file will be used as the first data slice. Processing of the remaining monthly files will proceed after client approval of this design.
+December 2025 is being used as the first data slice. Processing of the remaining monthly files will continue after the client approves this design.
 
-## 4. Proposed Data Tables
+---
 
-The following tables are planned for the data foundation.
+## Proposed Data Tables
 
-### 4.1 Raw Transactions
+**Raw Transactions**
 
-**Purpose:** Preserve the original transaction records as received.
+The raw table will preserve the original transaction records as received from the client.
 
-**Built from:** The monthly client CSV files.
+It will contain the original transaction fields, including transaction number, date, type, party details, variety, grade, quantity, unit, rate, amount, payment date, market, remarks, commission, and hamali.
 
-**Contains:**
-- Original transaction fields.
-- Transaction number and date.
-- Transaction type and party details.
-- Variety, grade, quantity, and unit.
-- Rate and amount.
-- Payment date, market, remarks, commission, and hamali.
-- Source filename and original row number for traceability.
+The source filename and original row number will also be retained for traceability. Original source files will not be overwritten.
 
-The raw table will remain unchanged and serve as the reference for all subsequent processing.
+**Clean Transactions**
 
-### 4.2 Clean Transactions
+This table will contain validated and standardised transaction records built from the raw data.
 
-**Purpose:** Store validated and standardised transaction records.
+It will include standardised dates and category labels, validated numeric fields, consistent units where conversion rules are approved, source references, validation status, and relevant issue flags.
 
-**Built from:** Raw Transactions after applying approved validation and correction rules.
+**Market Prices**
 
-**Contains:**
-- Standardised transaction dates and category labels.
-- Validated numeric fields.
-- Consistent units where conversion rules are approved.
-- Original source references.
-- Validation status and relevant issue flags.
+This table will contain public market-price information collected from suitable sources such as CEDA Agri Market Data and the official Agmarknet portal.
 
-Each source record will retain its link to the original file and row.
-
-### 4.3 Market Prices
-
-**Purpose:** Store public market-price information for comparison with client transaction prices.
-
-**Built from:** CEDA Agri Market Data and official Agmarknet data, subject to source and market suitability.
-
-**Contains:**
-- Date.
-- Market and commodity.
-- Minimum price.
-- Maximum price.
-- Modal price.
-- Arrivals, where available.
-- Source and unit information.
+It will include date, market, commodity, minimum price, maximum price, modal price, arrivals where available, source, and unit information.
 
 Market prices will be converted to a common unit only through documented conversion rules.
 
-### 4.4 Analytical Summary
+**Analytical Summary**
 
-**Purpose:** Store aggregated results for dashboard visualisations and business reporting.
+This table will contain aggregated results prepared from Clean Transactions and Market Prices.
 
-**Built from:** Clean Transactions and Market Prices.
-
-**May include:**
-- Transaction totals and volumes.
-- Variety and grade-wise performance.
-- Auction-price comparisons.
-- Market-price differences.
-- Agency margin measures.
-- Payment-delay measures.
-- Profitability comparisons.
+It may include transaction totals, volumes, variety and grade-wise performance, auction-price comparisons, market-price differences, agency margins, payment delays, and profitability comparisons.
 
 Only measures supported by validated data and approved business definitions will be included.
 
-### 4.5 Supporting Validation and Investigation Logs
+**Supporting Logs**
 
-The processing workflow will also maintain supporting records:
+The processing workflow will also maintain:
 
-- **Validation Log:** Records checks performed and their results.
-- **Correction Log:** Records approved corrections, original values, corrected values, and reasons.
-- **Exception Log:** Records unresolved or set-aside records and the reason for review.
+- Validation Log – records checks performed and their results.
+- Correction Log – records original values, approved corrected values, and reasons.
+- Exception Log – records unresolved or set-aside records and the reasons for review.
 
-These logs ensure that data changes and investigation decisions remain traceable.
+These logs will help maintain traceability throughout the project.
 
-## 5. Row Accounting and Record Handling
+---
+
+## Row Accounting and Record Handling
 
 Every row from every source CSV must be accounted for.
 
 Each record will be tracked using its source filename and original row number, along with its transaction number where available.
 
-Records will be assigned one of three statuses:
+Records will be assigned one of the following statuses:
 
 | Status | Meaning |
 |---|---|
@@ -152,18 +130,20 @@ Records will be assigned one of three statuses:
 | Loaded with correction | A correction has been made using an approved rule and recorded in the correction log. |
 | Set aside | Record cannot currently be processed reliably and requires clarification or further investigation. |
 
-Important handling rules:
+The following rules will be followed:
 
 - Original source files will never be overwritten.
-- Missing values will not be filled with assumptions.
+- Missing values will not be filled using assumptions.
 - Duplicate-looking records will not be deleted without verification.
 - Unresolved business rules will not be applied independently.
 - Every correction and set-aside decision will have a recorded reason.
-- Source row counts will be reconciled with the processing results.
+- Source row counts will be reconciled with processing results.
 
-For the first December 2025 data slice, all 580 source rows have been loaded and investigated. No source rows have been silently removed.
+For the December 2025 first data slice, all 580 source rows have been loaded and investigated. No source rows have been silently removed.
 
-## 6. Data Validation Checks
+---
+
+## Data Validation Checks
 
 The first data slice has been examined using Python and Pandas. The following checks form the initial validation framework.
 
@@ -183,15 +163,17 @@ The first data slice has been examined using Python and Pandas. The following ch
 
 Statistical outliers and calculation mismatches will be treated as investigation candidates, not automatically as incorrect records.
 
-## 7. First Data Slice: December 2025 Findings
+---
+
+## First Data Slice – December 2025
 
 **Source file:** December 2025 transaction CSV  
 **Total source records:** 580  
-**Columns:** 18
+**Total columns:** 18
 
 The following findings were identified during initial profiling and investigation.
 
-### 7.1 Missing Values
+**Missing values**
 
 | Field | Missing records |
 |---|---:|
@@ -204,7 +186,7 @@ The following findings were identified during initial profiling and investigatio
 
 A total of **392 records** contain at least one missing value among the important fields examined. This is a count of affected records, not missing cells.
 
-### 7.2 Duplicate Investigation
+**Duplicate investigation**
 
 - 12 exact duplicate candidate rows were identified.
 - These involve 6 unique transaction numbers.
@@ -212,7 +194,7 @@ A total of **392 records** contain at least one missing value among the importan
 
 These records require verification against the original registers before any removal.
 
-### 7.3 Date Investigation
+**Date investigation**
 
 - Invalid transaction dates: 0.
 - Transaction dates outside December 2025: 0.
@@ -221,7 +203,7 @@ These records require verification against the original registers before any rem
 
 The six earlier payment dates require investigation. They may represent advance payments or date-entry issues and cannot be classified as errors without clarification.
 
-### 7.4 Quantity, Unit, and Amount Investigation
+**Quantity, unit, and amount investigation**
 
 - Box records: 181.
 - Kg and Qtl records examined for provisional amount reconciliation: 399.
@@ -231,7 +213,7 @@ The six earlier payment dates require investigation. They may represent advance 
 
 The amount comparison is provisional because unit conversions, rate interpretation, and transaction-specific business rules must be confirmed. Box quantities have not been converted because the applicable weight mapping is not yet confirmed for every variety.
 
-### 7.5 Category Investigation
+**Category investigation**
 
 The following category variations were observed:
 
@@ -243,7 +225,7 @@ The following category variations were observed:
 
 These are potential standardisation opportunities. Their equivalence must be confirmed before mapping them into common categories.
 
-### 7.6 Remarks Investigation
+**Remarks investigation**
 
 | Remark | Records |
 |---|---:|
@@ -255,7 +237,7 @@ These are potential standardisation opportunities. Their equivalence must be con
 
 The meaning and effect of these remarks on quantity, grade, price, and business calculations require clarification.
 
-### 7.7 Numeric Range Investigation
+**Numeric range investigation**
 
 - Quantity outlier candidates: 67.
 - Amount outlier candidates: 59.
@@ -264,39 +246,43 @@ The meaning and effect of these remarks on quantity, grade, price, and business 
 
 These results are based on statistical IQR limits. They are flags for further review, not confirmed errors.
 
-**First-slice conclusion:** December 2025 has been loaded, profiled, and investigated. The findings provide an initial understanding of the data quality issues and business rules that need confirmation before full processing.
+**First-slice conclusion:** December 2025 has been loaded, profiled, and investigated. The findings provide an initial understanding of the data-quality issues and business rules that need confirmation before full processing.
 
-## 8. Planned Business Measures
+---
 
-The following measures are proposed for the analytical stage.
+## Planned Business Measures
 
-### 8.1 Auction Price Analysis
+The following measures are proposed for the analytical stage:
+
+**Auction Price Analysis**
 
 Compare transaction prices across varieties, grades, and dates to understand price differences and auction outcomes.
 
-### 8.2 Market Price Comparison
+**Market Price Comparison**
 
 Compare relevant client transaction prices with public market modal prices and, where appropriate, minimum and maximum prices.
 
-### 8.3 Agency Margin Analysis
+**Agency Margin Analysis**
 
 Examine the difference between relevant purchase and sale values, considering approved commission, hamali, and other applicable charges.
 
-### 8.4 Payment Timeline Analysis
+**Payment Timeline Analysis**
 
 Measure the time between farmer payments and trader payments, subject to confirmation of payment-date meanings and transaction matching.
 
-### 8.5 Variety and Grade Performance
+**Variety and Grade Performance**
 
 Identify varieties, grades, and packs associated with higher transaction values and margins.
 
-### 8.6 Profitability Analysis
+**Profitability Analysis**
 
 Compare business performance across products, grades, and relevant periods using approved cost and revenue definitions.
 
 All measures depend on validated records and confirmed business rules. No measure will be calculated using unsupported assumptions.
 
-## 9. Business Rules Requiring Client Confirmation
+---
+
+## Business Rules Requiring Client Confirmation
 
 The following matters remain open and must be confirmed before final analytical calculations.
 
@@ -314,11 +300,13 @@ The following matters remain open and must be confirmed before final analytical 
 | Remarks | Business impact of moisture, colour low, auction, and own sale |
 | Market mapping | Appropriate public market and commodity for comparison |
 
-The BRD provides initial rules, including a 3% commission reference, rate interpretation based on the recorded rate, grade benchmarks, and an 11% annualised early-payment cost reference. These will be treated as provisional wherever the source data or other BRD sections leave room for ambiguity.
+The BRD provides initial rules, including a 3% commission reference, rate interpretation based on the recorded rate, grade benchmarks, and an 11% annualised early-payment cost reference.
 
-Conflicting or incomplete rules will be referred to the client through the designated SPOC before implementation.
+These will be treated as provisional wherever the source data or other BRD sections leave room for ambiguity. Conflicting or incomplete rules will be referred to the client through the designated SPOC before implementation.
 
-## 10. Technology Stack
+---
+
+## Technology Stack
 
 | Component | Technology |
 |---|---|
@@ -331,7 +319,9 @@ Conflicting or incomplete rules will be referred to the client through the desig
 | Environment | Python virtual environment |
 | Deployment | Docker and GitHub Actions, where required |
 
-## 11. Risks and Mitigation
+---
+
+## Risks and Mitigation
 
 | Risk | Mitigation |
 |---|---|
@@ -345,7 +335,9 @@ Conflicting or incomplete rules will be referred to the client through the desig
 | Incorrect business assumptions | Maintain a decision log and seek client approval. |
 | Sensitive party information | Restrict access to raw data and exclude personal details from public reports and repositories. |
 
-## 12. Implementation Plan
+---
+
+## Implementation Plan
 
 | Phase | Planned work | Status |
 |---|---|---|
@@ -354,22 +346,26 @@ Conflicting or incomplete rules will be referred to the client through the desig
 | Week 3 | Market data integration, clean tables, and analytical measures | Pending |
 | Week 4 | Dashboard, final report, testing, and demonstration | Pending |
 
-## 13. Approval and Next Steps
+---
+
+## Approval and Next Steps
 
 The December 2025 file is the first data slice used to understand the source structure, test validation checks, and identify data-quality and business-rule issues.
 
 The next steps are:
 
-1. Review and approve this design document.
-2. Confirm the outstanding business rules.
-3. Incorporate approved decisions into the processing workflow.
-4. Continue with the remaining monthly files.
-5. Build the final analytical tables, dashboard, and report.
+- Review and approve this design document.
+- Confirm the outstanding business rules.
+- Incorporate approved decisions into the processing workflow.
+- Continue with the remaining monthly files.
+- Build the final analytical tables, dashboard, and report.
 
 **Development beyond the first data slice will remain on hold until the client provides approval.**
 
 ---
 
+**Submitted for client approval:** 27 December 2026  
+**Approval status:** Pending
+
 **Prepared by:** HarvestIQ Project Team  
-**Client:** Panchganga Gul Adat  
-**Document status:** Submitted for review and approval
+**Client:** Panchganga Gul Adat
